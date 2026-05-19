@@ -30,6 +30,8 @@ set(PLUGIN_VERSION_MAJOR "${CMAKE_PROJECT_VERSION_MAJOR}")
 
 # Build options
 set(VCPKG_TARGET_TRIPLET "" CACHE STRING "Vcpkg target triplet to use")
+option(ENABLE_CUDA "Enable CUDA Execution Provider" OFF)
+option(ENABLE_TENSORRT "Enable TensorRT Execution Provider" OFF)
 
 # Basic configuration
 set(CMAKE_C_STANDARD 17)
@@ -219,6 +221,13 @@ target_compile_options(
   ${CMAKE_PROJECT_NAME}
   PRIVATE $<$<C_COMPILER_ID:Clang,AppleClang>:-Wno-error=unused-command-line-argument>
 )
+
+if(ENABLE_CUDA)
+  target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE HAVE_ONNXRUNTIME_CUDA_EP)
+endif()
+if(ENABLE_TENSORRT)
+  target_compile_definitions(${CMAKE_PROJECT_NAME} PRIVATE HAVE_ONNXRUNTIME_TENSORRT_EP)
+endif()
 
 if(APPLE)
   target_link_options(
